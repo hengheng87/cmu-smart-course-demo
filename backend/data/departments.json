@@ -1,0 +1,92 @@
+{
+  "colleges": [
+    {
+      "college": "醫學院",
+      "departments": [
+        { "code": "01U", "name": "醫學系" },
+        { "code": "01G", "name": "臨床醫學研究所" },
+        { "code": "01B", "name": "生物醫學研究所" }
+      ]
+    },
+    {
+      "college": "中醫學院",
+      "departments": [
+        { "code": "04U", "name": "中醫學系" },
+        { "code": "04P", "name": "學士後中醫學系" },
+        { "code": "04A", "name": "中國藥學暨中藥資源學系" }
+      ]
+    },
+    {
+      "college": "牙醫學院",
+      "departments": [
+        { "code": "02U", "name": "牙醫學系" },
+        { "code": "02H", "name": "口腔衛生學系" }
+      ]
+    },
+    {
+      "college": "藥學院",
+      "departments": [
+        { "code": "03U", "name": "藥學系" },
+        { "code": "03C", "name": "藥用化妝品學系" }
+      ]
+    },
+    {
+      "college": "公共衛生學院",
+      "departments": [
+        { "code": "05U", "name": "公共衛生學系" },
+        { "code": "05O", "name": "職業安全與衛生學系" },
+        { "code": "05H", "name": "醫務管理學系" },
+        { "code": "05R", "name": "風險管理學系" }
+      ]
+    },
+    {
+      "college": "健康照護學院",
+      "departments": [
+        { "code": "06N", "name": "護理學系" },
+        { "code": "06P", "name": "物理治療學系" },
+        { "code": "06M", "name": "醫學檢驗生物技術學系" },
+        { "code": "06X", "name": "醫學影像暨放射科學學系" },
+        { "code": "06S", "name": "運動醫學系" }
+      ]
+    },
+    {
+      "college": "生技製藥暨食品科學院",
+      "departments": [
+        { "code": "07U", "name": "營養學系" },
+        { "code": "07B", "name": "生物科技學系" },
+        { "code": "07F", "name": "食品科學與生技學系" }
+      ]
+    },
+    {
+      "college": "人文與科技學院",
+      "departments": [
+        { "code": "08A", "name": "人文與科技學院" },
+        { "code": "08D", "name": "科技管理與創新學位學程" }
+      ]
+    },
+    {
+      "college": "生命科學院",
+      "departments": [
+        { "code": "09U", "name": "生命科學系" },
+        { "code": "09B", "name": "生物資訊學系" }
+      ]
+    },
+    {
+      "college": "醫學工程學院",
+      "departments": [
+        { "code": "10U", "name": "醫學工程學系" }
+      ]
+    },
+    {
+      "college": "通識與跨院中心",
+      "departments": [
+        { "code": "GEU", "name": "通識教育中心" },
+        { "code": "INF", "name": "資訊與通識中心" },
+        { "code": "ENG", "name": "語文教學中心" },
+        { "code": "TCM", "name": "中醫學院" },
+        { "code": "PHR", "name": "藥學院" },
+        { "code": "DEN", "name": "牙醫學院" }
+      ]
+    }
+  ]
+}

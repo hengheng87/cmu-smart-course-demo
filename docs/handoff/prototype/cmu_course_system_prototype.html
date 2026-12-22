@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中國醫藥大學｜三合一智慧選課系統原型（醫學系）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .striped-planned {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.28) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Term -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+          CMU
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">中國醫藥大學・智慧選課系統</h1>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-800 border border-teal-200">1152 學期預選</span>
+            <span class="hidden sm:inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-amber-50 text-amber-800 border border-amber-200">三合一整合原型</span>
+          </div>
+          <p class="text-xs text-slate-500">醫學系 三年級｜整合選課 (stu79) × 課程查詢 (courseinfo) × 畢業審查 (STD702)</p>
+        </div>
+      </div>
+
+      <!-- Credit Gauge & Actions -->
+      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+        <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+          <div class="text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500">本學期學分</span>
+              <span id="headerCreditText" class="font-bold text-slate-900">17.0 / 28</span>
+              <span id="headerCreditStatus" class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">符合區間</span>
+            </div>
+            <div class="w-36 sm:w-44 h-1.5 bg-slate-200 rounded-full mt-1 overflow-hidden">
+              <div id="headerCreditBar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 60.7%"></div>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnOpenPriorModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>調整已修門檻</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet View Switcher -->
+    <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-3 py-1.5 flex gap-1.5">
+      <button type="button" data-mobile-tab="grad" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200">畢業門檻</button>
+      <button type="button" data-mobile-tab="courses" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white border border-teal-700">搜尋選課</button>
+      <button type="button" data-mobile-tab="schedule" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200">即時課表</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT COLUMN: Graduation Audit Dashboard (STD702) -->
+    <aside id="panelGrad" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-[76px]">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-teal-700"></i>
+            醫學系畢業門檻追蹤
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">點選任一門檻卡片，直接篩選可補學分的課程</p>
+        </div>
+        <button id="btnClearGradFilter" type="button" class="hidden text-[11px] font-semibold text-teal-700 hover:underline">清除篩選</button>
+      </div>
+
+      <!-- Legend -->
+      <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center gap-3 text-[11px] text-slate-500">
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-600 inline-block"></span>已修畢</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 striped-planned inline-block"></span>本學期預選</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>懸停試算</span>
+      </div>
+
+      <div id="gradCardsContainer" class="p-3 space-y-2.5 max-h-[calc(100vh-190px)] overflow-y-auto custom-scroll">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN: Integrated Search + Course List -->
+    <section id="panelCourses" class="lg:col-span-5 flex flex-col gap-3">
+      <!-- Search & Filter Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+        <!-- Row 1: Universal Search -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="即時搜尋課名、課號、老師或標籤（例：生理學、EMI、01U、跨學院）"
+            class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition"
+          />
+          <button id="btnClearSearch" type="button" aria-label="清除搜尋文字" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Row 2: Campus Pills & Department -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs" role="group" aria-label="校區篩選">
+            <button type="button" data-campus="all" class="campus-btn px-2.5 py-1 rounded-md font-semibold bg-white text-teal-800 shadow-sm">全部校區</button>
+            <button type="button" data-campus="水湳" class="campus-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">水湳</button>
+            <button type="button" data-campus="英才" class="campus-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">英才</button>
+            <button type="button" data-campus="北港" class="campus-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">北港</button>
+          </div>
+
+          <select id="deptSelect" aria-label="開課系所" class="flex-1 min-w-[160px] text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600">
+            <option value="all">全部系所與通識（不分系所）</option>
+            <optgroup label="本系課程">
+              <option value="醫學系">醫學系（三年級）</option>
+            </optgroup>
+            <optgroup label="通識與共同教育">
+              <option value="通識教育中心">通識教育中心（五大核心／跨學院）</option>
+              <option value="語文教學中心">語文教學中心（英文能力）</option>
+              <option value="資訊與通識中心">資訊與通識中心（資訊能力）</option>
+            </optgroup>
+            <optgroup label="跨院與特色課程">
+              <option value="中醫學院">中醫學院（中醫藥課程）</option>
+              <option value="藥學院">藥學院（跨學院／EMI）</option>
+              <option value="人文與科技學院">人文與科技學院（跨學院／醫學人文）</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Row 3: Day, Period & Quick Toggles -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="daySelect" aria-label="上課星期" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
+            <option value="all">不限星期</option>
+            <option value="1">星期一</option>
+            <option value="2">星期二</option>
+            <option value="3">星期三</option>
+            <option value="4">星期四</option>
+            <option value="5">星期五</option>
+            <option value="6">星期六</option>
+            <option value="7">星期日</option>
+          </select>
+
+          <select id="periodSelect" aria-label="上課節次" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
+            <option value="all">不限節次</option>
+            <option value="1">第 1 節 (08:10)</option>
+            <option value="2">第 2 節 (09:10)</option>
+            <option value="3">第 3 節 (10:10)</option>
+            <option value="4">第 4 節 (11:10)</option>
+            <option value="M">午間 (12:10)</option>
+            <option value="5">第 5 節 (13:10)</option>
+            <option value="6">第 6 節 (14:10)</option>
+            <option value="7">第 7 節 (15:10)</option>
+            <option value="8">第 8 節 (16:10)</option>
+            <option value="9">第 9 節 (17:10)</option>
+            <option value="A">第 A 節 (18:10)</option>
+            <option value="B">第 B 節 (19:10)</option>
+          </select>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-50">
+            <input id="chkNoConflict" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+            <span>只看不衝堂</span>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-50">
+            <input id="chkHideEnrolled" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+            <span>隱藏已選</span>
+          </label>
+        </div>
+
+        <!-- Active Filters Bar -->
+        <div id="activeFilterBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div id="activeFilterChips" class="flex flex-wrap items-center gap-1.5"></div>
+          <button id="btnResetAllFilters" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline shrink-0">一鍵清除所有條件</button>
+        </div>
+      </div>
+
+      <!-- Results Count & Sort -->
+      <div class="flex items-center justify-between px-1">
+        <p id="resultSummary" class="text-xs font-medium text-slate-600">載入中...</p>
+        <div class="flex items-center gap-1.5 text-xs text-slate-500">
+          <span>排序：</span>
+          <select id="sortSelect" aria-label="排序方式" class="bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer">
+            <option value="recommend">優先推薦（可補門檻）</option>
+            <option value="creditsDesc">學分由高到低</option>
+            <option value="codeAsc">課號排序</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Course List -->
+      <div id="courseListContainer" class="space-y-2.5 pb-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Live Timetable & Enrolled List -->
+    <aside id="panelSchedule" class="hidden lg:block lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-[76px]">
+      <!-- Tabs -->
+      <div class="px-3 pt-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div class="flex gap-1">
+          <button id="tabTimetable" type="button" class="px-3 py-2 text-xs font-bold border-b-2 border-teal-700 text-teal-800">即時課表</button>
+          <button id="tabEnrolled" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+            已選清單 <span id="enrolledCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">14</span>
+          </button>
+          <button id="tabExams" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+            18 週考試
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-400 pb-1.5 hidden sm:inline">滑過課程可預覽時段</span>
+      </div>
+
+      <!-- Timetable View -->
+      <div id="viewTimetable" class="p-2.5 max-h-[calc(100vh-145px)] overflow-y-auto custom-scroll">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse table-fixed text-[11px]">
+            <thead>
+              <tr class="text-slate-500 bg-slate-50">
+                <th class="w-12 py-1.5 px-1 border border-slate-200 font-semibold text-center">節次</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">一</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">二</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">三</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">四</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">五</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">六</th>
+                <th class="py-1.5 px-1 border border-slate-200 font-semibold text-center">日</th>
+              </tr>
+            </thead>
+            <tbody id="timetableBody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 px-1">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-teal-100 border border-teal-300 inline-block"></span>必修／模組</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-100 border border-indigo-300 inline-block"></span>選修／通識</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-200 border border-emerald-500 inline-block"></span>預覽無衝堂</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-200 border border-rose-500 inline-block"></span>預覽衝堂</span>
+        </div>
+      </div>
+
+      <!-- Enrolled List View -->
+      <div id="viewEnrolled" class="hidden p-3 space-y-2 max-h-[calc(100vh-145px)] overflow-y-auto custom-scroll">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- 18-Week Exam & Progress View -->
+      <div id="viewExams" class="hidden p-3 space-y-3 max-h-[calc(100vh-145px)] overflow-y-auto custom-scroll">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+  </main>
+
+  <!-- Generic Modal (Syllabus / Module Group Detail / Drop Confirm) -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-sm font-bold text-slate-900">詳細資訊</h3>
+        <button id="btnCloseModal" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 text-sm text-slate-700 max-h-[70vh] overflow-y-auto custom-scroll"></div>
+      <div id="modalFooter" class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Prior Credits Adjustment Modal (STD702 Simulator) -->
+  <div id="priorModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">模擬調整「已修畢」畢業門檻</h3>
+          <p class="text-xs text-slate-500">對應 STD702 歷年修課紀錄（調整後立即重算缺額）</p>
+        </div>
+        <button id="btnClosePriorModal" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="priorModalBody" class="p-5 space-y-3.5 text-xs max-h-[70vh] overflow-y-auto custom-scroll">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button id="btnResetPrior" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">恢復預設值</button>
+        <button id="btnSavePrior" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition">套用設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & CONSTANTS
+    // =========================================================================
+    const CORE_CATEGORIES = ['語文類', '人文藝術類', '社會科學類', '自然科學類', '運動知能類'];
+
+    const PERIODS = [
+      { id: '1', label: '1', time: '08:10' },
+      { id: '2', label: '2', time: '09:10' },
+      { id: '3', label: '3', time: '10:10' },
+      { id: '4', label: '4', time: '11:10' },
+      { id: 'M', label: '午', time: '12:10' },
+      { id: '5', label: '5', time: '13:10' },
+      { id: '6', label: '6', time: '14:10' },
+      { id: '7', label: '7', time: '15:10' },
+      { id: '8', label: '8', time: '16:10' },
+      { id: '9', label: '9', time: '17:10' },
+      { id: 'A', label: 'A', time: '18:10' },
+      { id: 'B', label: 'B', time: '19:10' }
+    ];
+
+    const DAY_NAMES = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '日' };
+
+    const MODULE_LECTURE_SLOTS = [
+      { d: 1, p: ['5', '6', '7', '8'] },
+      { d: 2, p: ['3', '4'] },
+      { d: 3, p: ['3', '4'] },
+      { d: 4, p: ['3', '4'] },
+      { d: 6, p: ['1', '2', '3', '4'] }
+    ];
+
+    const MODULE_LAB_SLOTS = [
+      { d: 2, p: ['5', '6', '7', '8'] },
+      { d: 5, p: ['5', '6', '7', '8'] }
+    ];
+
+    // Tag visual styling map
+    const TAG_STYLES = {
+      'EMI': 'bg-violet-100 text-violet-800 border-violet-200',
+      '跨學院通識': 'bg-sky-100 text-sky-800 border-sky-200',
+      '本院通識': 'bg-amber-100 text-amber-800 border-amber-200',
+      '核心通識': 'bg-teal-100 text-teal-800 border-teal-200',
+      '醫學人文': 'bg-rose-100 text-rose-800 border-rose-200',
+      '中醫藥': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+      '英文能力': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      '資訊能力': 'bg-cyan-100 text-cyan-800 border-cyan-200'
+    };
+
+    // Real 1152 Medicine 3rd-year courses + representative GE/EMI/Cross-College sample courses
+    const COURSES = [
+      // --- Enrolled 14 real courses (17.0 credits) ---
+      {
+        id: '01U000382/AB', name: '針灸科學（一）', credits: 3, type: '選修', dept: '醫學系', campus: '水湳',
+        teacher: '林昭庚 等', room: '卓越大樓 302', enrolled: 48, cap: 60,
+        slots: [{ d: 4, p: ['6', '7', '8'] }], timeText: '週四 6–8',
+        tags: [{ key: 'tcm', label: '中醫藥', styleKey: '中醫藥', credits: 3 }],
+        summary: '介紹經絡腧穴理論、針灸操作原則與臨床適應症，符合醫學系中醫藥課程畢業門檻。',
+        source: 'real'
+      },
+      {
+        id: '01U000543/AB', name: '公共衛生學', credits: 2, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '公衛合授教師', room: '卓越大樓 201', enrolled: 112, cap: 130,
+        slots: [{ d: 5, p: ['3', '4'] }], timeText: '週五 3–4',
+        tags: [],
+        summary: '涵蓋環境衛生、職業醫學、衛生政策與健康促進核心概念。',
+        source: 'real'
+      },
+      {
+        id: '01U000631/AB', name: '醫用台語', credits: 2, type: '選修', dept: '醫學系', campus: '水湳',
+        teacher: '陳俊良', room: '人文教室 B104', enrolled: 42, cap: 50,
+        slots: [{ d: 3, p: ['5', '6'] }], timeText: '週三 5–6',
+        tags: [{ key: 'humanities', label: '醫學人文', styleKey: '醫學人文', credits: 2 }],
+        summary: '訓練臨床問診常用台語詞彙、醫病溝通技巧與本土醫療文化理解。',
+        source: 'real'
+      },
+      {
+        id: '01U000762/AB', name: '藥理學實驗(A-1)', credits: 0.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '藥理學科合授', room: '實驗大樓 4F', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LAB_SLOTS, timeText: '週二 5–8 / 週五 5–8（模組排程）',
+        tags: [],
+        summary: '配合區塊整合教學進度進行之基礎藥理實驗課程。',
+        source: 'real'
+      },
+      {
+        id: '01U000781/AB', name: '神經解剖學(A)', credits: 1, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '解剖學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '中樞與周邊神經系統結構與功能傳導路徑。',
+        source: 'real'
+      },
+      {
+        id: '01U000821/AB', name: '組織學實驗(A-2)', credits: 0.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '解剖學科合授', room: '顯微實驗室 2F', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LAB_SLOTS, timeText: '週二 5–8 / 週五 5–8（模組排程）',
+        tags: [],
+        summary: '器官系統顯微組織切片判讀實作。',
+        source: 'real'
+      },
+      {
+        id: '01U000823/AB', name: '組織學(A-2)', credits: 0.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '解剖學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '系統性人體顯微結構與細胞組織學。',
+        source: 'real'
+      },
+      {
+        id: '01U000825/AB', name: '生理學(A-2)', credits: 1.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '生理學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '心血管、神經與內分泌系統生理調控機制。',
+        source: 'real'
+      },
+      {
+        id: '01U000840/AB', name: '病理學實驗(A-2)', credits: 0.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '病理學科合授', room: '病理實驗室 3F', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LAB_SLOTS, timeText: '週二 5–8 / 週五 5–8（模組排程）',
+        tags: [],
+        summary: '大體標本與組織病理切片觀察討論。',
+        source: 'real'
+      },
+      {
+        id: '01U000868/AB', name: '藥理學(A-2)', credits: 1, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '藥理學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '系統性臨床藥物作用機轉、動力學與不良反應。',
+        source: 'real'
+      },
+      {
+        id: '01U000872/AB', name: '內科學概論(A-2)', credits: 2, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '內科學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '內科常見疾病病理機轉、鑑別診斷與治療原則。',
+        source: 'real'
+      },
+      {
+        id: '01U000875/AB', name: '外科學概論(A-1)', credits: 1, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '外科學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '外科基礎概念、無菌技術與常見手術適應症。',
+        source: 'real'
+      },
+      {
+        id: '01U000918/AB', name: '病理學(A-2)', credits: 1, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '病理學科合授', room: '卓越大樓 101', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '器官系統疾病之細胞與組織病理變化。',
+        source: 'real'
+      },
+      {
+        id: '01U000921/AB', name: '臨床診斷學與實習(A-2)', credits: 0.5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '臨床技能中心', room: 'OSCE 臨床技能中心', enrolled: 118, cap: 130, isModule: true,
+        slots: MODULE_LECTURE_SLOTS, timeText: '週一 5–8 / 週二–四 3–4 / 週六 1–4（模組排程）',
+        tags: [],
+        summary: '病史詢問、理學檢查與臨床推理實作演練。',
+        source: 'real'
+      },
+
+      // --- Unselected 4 real Medicine courses (merged multi-slot courses!) ---
+      {
+        id: '01U000170/AB', name: '流行病學', credits: 1, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '流病合授教師', room: '卓越大樓 203', enrolled: 95, cap: 130,
+        slots: [{ d: 2, p: ['1', '2'] }], timeText: '週二 1–2（單週）',
+        tags: [],
+        summary: '疾病分布測量、世代研究、病例對照研究與篩檢效度評估。',
+        source: 'real'
+      },
+      {
+        id: '01U001172/AB', name: '整合課程-心臟血管系統模組', credits: 5, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '心血管模組團隊', room: '卓越大樓 102', enrolled: 52, cap: 130, mergedCount: 4, isModule: true,
+        slots: [
+          { d: 1, p: ['5', '6', '7', '8'] },
+          { d: 2, p: ['3', '4', '5', '6', '7', '8'] },
+          { d: 3, p: ['3', '4'] },
+          { d: 4, p: ['3', '4'] },
+          { d: 5, p: ['5', '6', '7', '8'] },
+          { d: 6, p: ['1', '2', '3', '4'] }
+        ],
+        timeText: '週一 5–8 / 週二 3–8 / 週三–四 3–4 / 週五 5–8 / 週六 1–4',
+        tags: [],
+        summary: '原系統拆成 4 列重複顯示，本原型已自動合併為單一列。整合心血管基礎與臨床課程。',
+        source: 'real'
+      },
+      {
+        id: '01U001173/AB', name: '整合課程-神經系統模組', credits: 4, type: '必修', dept: '醫學系', campus: '水湳',
+        teacher: '神經系統模組團隊', room: '卓越大樓 102', enrolled: 49, cap: 130, mergedCount: 4, isModule: true,
+        slots: [
+          { d: 1, p: ['5', '6', '7', '8'] },
+          { d: 2, p: ['3', '4', '5', '6', '7', '8'] },
+          { d: 3, p: ['3', '4'] },
+          { d: 4, p: ['3', '4'] },
+          { d: 5, p: ['5', '6', '7', '8'] },
+          { d: 6, p: ['1', '2', '3', '4'] }
+        ],
+        timeText: '週一 5–8 / 週二 3–8 / 週三–四 3–4 / 週五 5–8 / 週六 1–4',
+        tags: [],
+        summary: '原系統拆成 4 列重複顯示，本原型已自動合併為單一列。整合神經解剖、生理與臨床神經學。',
+        source: 'real'
+      },
+      {
+        id: '01U001181/AB', name: '輕鬆學解剖-大體解剖模擬手術', credits: 1, type: '選修', dept: '醫學系', campus: '水湳',
+        teacher: '解剖手術教學群', room: '大體模擬手術中心', enrolled: 28, cap: 30,
+        slots: [{ d: 7, p: ['3', '4'] }], timeText: '週日 3–4',
+        tags: [],
+        summary: '透過模擬手術實作強化臨床解剖結構辨識與器械操作。',
+        source: 'real'
+      },
+
+      // --- Sample GE / EMI / Cross-College / Info / English / Humanities / TCM courses ---
+      {
+        id: 'GEU00102/01', name: 'Biomedical Data Science & AI (EMI)', credits: 2, type: '通識', dept: '資訊與通識中心', campus: '水湳',
+        teacher: 'Prof. David Chen', room: '創研大樓 405', enrolled: 34, cap: 45,
+        slots: [{ d: 1, p: ['3', '4'] }], timeText: '週一 3–4',
+        tags: [
+          { key: 'emi', label: 'EMI', styleKey: 'EMI', credits: 2 },
+          { key: 'info', label: '資訊能力', styleKey: '資訊能力', credits: 2 },
+          { key: 'core', label: '核心-自然科學類', styleKey: '核心通識', coreCategory: '自然科學類', credits: 2 }
+        ],
+        summary: '全英語授課，結合 Python 醫療資料視覺化與機器學習基礎。同時可認列 EMI、資訊能力與核心通識（自然科學類）。',
+        source: 'sample'
+      },
+      {
+        id: 'GEU00215/01', name: '藥物探索與現代生技（藥學院跨院通識）', credits: 2, type: '通識', dept: '藥學院', campus: '水湳',
+        teacher: '張藥師', room: '藥學大樓 204', enrolled: 41, cap: 50,
+        slots: [{ d: 3, p: ['1', '2'] }], timeText: '週三 1–2',
+        tags: [
+          { key: 'crossCollege', label: '跨學院通識', styleKey: '跨學院通識', credits: 2 }
+        ],
+        summary: '由藥學院開設之學院通識，醫學系學生修習可認列「跨學院通識」2 學分。',
+        source: 'sample'
+      },
+      {
+        id: 'GEU00290/01', name: '現代醫學與健康促進（醫學院通識）', credits: 2, type: '通識', dept: '通識教育中心', campus: '水湳',
+        teacher: '王醫師', room: '卓越大樓 305', enrolled: 55, cap: 60, isOwnCollegeGE: true,
+        slots: [{ d: 4, p: ['1', '2'] }], timeText: '週四 1–2',
+        tags: [
+          { key: 'ownCollege', label: '本院通識（醫學院）', styleKey: '本院通識', credits: 2 }
+        ],
+        summary: '此為醫學院開設之學院通識，醫學系學生修習不計入「跨學院通識」畢業門檻（防呆示範課程）。',
+        source: 'sample'
+      },
+      {
+        id: 'GEU00311/01', name: '醫療敘事與文學電影賞析', credits: 2, type: '通識', dept: '人文與科技學院', campus: '英才',
+        teacher: '林文華', room: '互助大樓 5A02', enrolled: 38, cap: 45,
+        slots: [{ d: 3, p: ['7', '8'] }], timeText: '週三 7–8',
+        tags: [
+          { key: 'humanities', label: '醫學人文', styleKey: '醫學人文', credits: 2 },
+          { key: 'crossCollege', label: '跨學院通識', styleKey: '跨學院通識', credits: 2 },
+          { key: 'core', label: '核心-人文藝術類', styleKey: '核心通識', coreCategory: '人文藝術類', credits: 2 }
+        ],
+        summary: '透過文學與電影探討醫病倫理與敘事醫學。注意：若已修過「人文藝術類」核心通識，不會增加五大核心類別數，但仍可抵醫學人文與跨學院通識。',
+        source: 'sample'
+      },
+      {
+        id: 'ENG00402/01', name: 'Medical Academic English Writing (EMI)', credits: 2, type: '選修', dept: '語文教學中心', campus: '水湳',
+        teacher: 'Dr. Sarah Lin', room: '語文中心 301', enrolled: 26, cap: 35,
+        slots: [{ d: 5, p: ['1', '2'] }], timeText: '週五 1–2',
+        tags: [
+          { key: 'english', label: '英文能力', styleKey: '英文能力', credits: 2 },
+          { key: 'emi', label: 'EMI', styleKey: 'EMI', credits: 2 },
+          { key: 'core', label: '核心-語文類', styleKey: '核心通識', coreCategory: '語文類', credits: 2 }
+        ],
+        summary: '訓練醫學論文摘要撰寫與國際會議口頭簡報，同時符合英文能力、EMI 與核心通識（語文類）。',
+        source: 'sample'
+      },
+      {
+        id: 'GEU00518/01', name: '運動傷害防護與體適能科學', credits: 2, type: '通識', dept: '通識教育中心', campus: '水湳',
+        teacher: '吳教練', room: '體育館視聽室', enrolled: 44, cap: 50,
+        slots: [{ d: 1, p: ['1', '2'] }], timeText: '週一 1–2',
+        tags: [
+          { key: 'core', label: '核心-運動知能類', styleKey: '核心通識', coreCategory: '運動知能類', credits: 2 }
+        ],
+        summary: '結合解剖力學與運動傷害評估，符合五大核心通識「運動知能類」。',
+        source: 'sample'
+      },
+      {
+        id: 'TCM00208/01', name: '中藥方劑與臨床應用導論', credits: 2, type: '選修', dept: '中醫學院', campus: '英才',
+        teacher: '陳中醫師', room: '立夫教學大樓 202', enrolled: 39, cap: 55,
+        slots: [{ d: 4, p: ['A', 'B'] }], timeText: '週四 A–B（晚間）',
+        tags: [
+          { key: 'tcm', label: '中醫藥', styleKey: '中醫藥', credits: 2 },
+          { key: 'crossCollege', label: '跨學院通識', styleKey: '跨學院通識', credits: 2 }
+        ],
+        summary: '介紹常見中藥方劑配伍原則與中西藥交互作用，可認列中醫藥與跨學院通識。',
+        source: 'sample'
+      },
+      {
+        id: 'INF00105/01', name: '臨床大數據與 Python 程式設計實務', credits: 2, type: '選修', dept: '資訊與通識中心', campus: '水湳',
+        teacher: '李資料', room: '電腦教室 C201', enrolled: 48, cap: 50,
+        slots: [{ d: 2, p: ['1', '2'] }], timeText: '週二 1–2',
+        tags: [
+          { key: 'info', label: '資訊能力', styleKey: '資訊能力', credits: 2 }
+        ],
+        summary: '從零開始學習 Python 與健保資料庫分析基礎，符合資訊能力 2 學分門檻。',
+        source: 'sample'
+      },
+      {
+        id: 'GEU00604/01', name: 'Global Health Policy & Ethics (EMI)', credits: 2, type: '通識', dept: '人文與科技學院', campus: '北港',
+        teacher: 'Prof. Emily Wu', room: '遠距同步／北港', enrolled: 22, cap: 40,
+        slots: [{ d: 3, p: ['5', '6'] }], timeText: '週三 5–6（與醫用台語衝堂）',
+        tags: [
+          { key: 'emi', label: 'EMI', styleKey: 'EMI', credits: 2 },
+          { key: 'humanities', label: '醫學人文', styleKey: '醫學人文', credits: 2 }
+        ],
+        summary: '探討全球公衛政策與醫療資源分配倫理（此課程刻意設在週三 5–6，供測試衝堂偵測與「只看不衝堂」篩選）。',
+        source: 'sample'
+      }
+    ];
+
+    // Attach 18-week planned progress & exam weeks to every course (courseinfo syllabus integration)
+    const EXAM_PRESETS = {
+      '01U000382/AB': [{ w: 9, label: '期中筆試' }, { w: 17, label: '針灸實作評量' }, { w: 18, label: '期末考' }],
+      '01U000543/AB': [{ w: 9, label: '期中考' }, { w: 18, label: '期末報告與筆試' }],
+      '01U000631/AB': [{ w: 9, label: '期中口試' }, { w: 18, label: '臨床問診口試' }],
+      '01U000762/AB': [{ w: 8, label: '實驗跑台(一)' }, { w: 16, label: '實驗跑台(二)' }],
+      '01U000781/AB': [{ w: 6, label: '區塊考(一)' }, { w: 12, label: '區塊考(二)' }, { w: 18, label: '期末整合考' }],
+      '01U000821/AB': [{ w: 8, label: '顯微跑台(一)' }, { w: 16, label: '顯微跑台(二)' }],
+      '01U000823/AB': [{ w: 6, label: '區塊考(一)' }, { w: 12, label: '區塊考(二)' }],
+      '01U000825/AB': [{ w: 6, label: '區塊考(一)' }, { w: 12, label: '區塊考(二)' }, { w: 18, label: '期末整合考' }],
+      '01U000840/AB': [{ w: 10, label: '病理標本跑台' }, { w: 17, label: '期末跑台' }],
+      '01U000868/AB': [{ w: 6, label: '區塊考(一)' }, { w: 12, label: '區塊考(二)' }, { w: 18, label: '期末整合考' }],
+      '01U000872/AB': [{ w: 9, label: '內科期中考' }, { w: 18, label: '內科期末考' }],
+      '01U000875/AB': [{ w: 9, label: '外科期中考' }, { w: 18, label: '外科期末考' }],
+      '01U000918/AB': [{ w: 6, label: '區塊考(一)' }, { w: 12, label: '區塊考(二)' }, { w: 18, label: '期末整合考' }],
+      '01U000921/AB': [{ w: 10, label: '期中 OSCE' }, { w: 17, label: '期末 OSCE' }],
+      '01U000170/AB': [{ w: 9, label: '期中測驗' }, { w: 17, label: '期末考' }],
+      '01U001172/AB': [{ w: 5, label: '心血管模組考(一)' }, { w: 10, label: '心血管模組考(二)' }, { w: 16, label: '整合評量' }],
+      '01U001173/AB': [{ w: 7, label: '神經模組考(一)' }, { w: 13, label: '神經模組考(二)' }, { w: 18, label: '整合評量' }],
+      '01U001181/AB': [{ w: 12, label: '模擬手術實作評量' }, { w: 16, label: '成果考核' }],
+      'GEU00102/01': [{ w: 9, label: '期中資料專案' }, { w: 18, label: '期末 EMI 簡報' }],
+      'GEU00215/01': [{ w: 9, label: '期中測驗' }, { w: 18, label: '期末考' }],
+      'GEU00290/01': [{ w: 9, label: '期中報告' }, { w: 18, label: '期末考' }],
+      'GEU00311/01': [{ w: 10, label: '敘事心得報告' }, { w: 17, label: '期末小組展演' }],
+      'ENG00402/01': [{ w: 8, label: 'Abstract 寫作評量' }, { w: 17, label: 'Oral Presentation' }],
+      'GEU00518/01': [{ w: 9, label: '貼紮實作測驗' }, { w: 17, label: '期末術科評量' }],
+      'TCM00208/01': [{ w: 9, label: '期中筆試' }, { w: 18, label: '期末筆試' }],
+      'INF00105/01': [{ w: 9, label: '期中上機考' }, { w: 18, label: '期末專題發表' }],
+      'GEU00604/01': [{ w: 9, label: 'Midterm Essay' }, { w: 18, label: 'Final Exam' }]
+    };
+
+    function build18WeekPlan(course) {
+      const exams = EXAM_PRESETS[course.id] || [{ w: 9, label: '期中考' }, { w: 18, label: '期末考' }];
+      const examMap = new Map(exams.map(e => [e.w, e.label]));
+      const weeks = [];
+      for (let w = 1; w <= 18; w++) {
+        let topic = '';
+        if (w === 1) topic = '課程導論、評分標準與學習目標說明';
+        else if (examMap.has(w)) topic = `【考試／評量】${examMap.get(w)}`;
+        else if (w <= 5) topic = `${course.name} 核心單元（第 ${w - 1} 講）`;
+        else if (w <= 11) topic = `${course.name} 進階主題與案例討論（第 ${w - 1} 講）`;
+        else if (w <= 16) topic = `${course.name} 臨床／專題整合應用（第 ${w - 1} 講）`;
+        else topic = '總複習與學習成效回饋';
+        weeks.push({ w, topic, exam: examMap.get(w) || null });
+      }
+      return { exams, weeks };
+    }
+
+    for (const c of COURSES) {
+      const plan = build18WeekPlan(c);
+      c.exams = plan.exams;
+      c.weeks = plan.weeks;
+    }
+
+    const DEFAULT_PRIOR = {
+      coreCategories: ['人文藝術類', '社會科學類'],
+      crossCollege: 2,
+      english: 2,
+      info: 0,
+      humanities: 2,
+      emi: 2,
+      tcm: 2
+    };
+
+    const GRAD_RULES = [
+      { key: 'core', title: '五大核心通識', unit: '類', target: 3, subtitle: '五大類至少須修滿 3 類' },
+      { key: 'crossCollege', title: '跨學院通識', unit: '學分', target: 4, subtitle: '須非醫學院開設' },
+      { key: 'english', title: '英文能力', unit: '學分', target: 4, subtitle: '大一英文／進階醫英' },
+      { key: 'info', title: '資訊能力', unit: '學分', target: 2, subtitle: '程式設計／資料科學' },
+      { key: 'humanities', title: '醫學人文', unit: '學分', target: 6, subtitle: '人文倫理／醫病溝通' },
+      { key: 'emi', title: 'EMI 課程', unit: '學分', target: 4, subtitle: '全英語授課認列' },
+      { key: 'tcm', title: '中醫藥課程', unit: '學分', target: 5, subtitle: '針灸／中藥／中醫導論' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      enrolledIds: new Set(COURSES.slice(0, 14).map(c => c.id)),
+      prior: JSON.parse(JSON.stringify(DEFAULT_PRIOR)),
+      filters: {
+        search: '',
+        campus: 'all',
+        dept: 'all',
+        day: 'all',
+        period: 'all',
+        noConflict: false,
+        hideEnrolled: false,
+        gradKey: null
+      },
+      sort: 'recommend',
+      hoveredCourseId: null,
+      rightTab: 'timetable',
+      mobileTab: 'courses'
+    };
+
+    // =========================================================================
+    // 3. DOMAIN HELPERS (CONFLICTS & GRADUATION CALCULATIONS)
+    // =========================================================================
+    function getCourseById(id) {
+      return COURSES.find(c => c.id === id);
+    }
+
+    function getEnrolledCourses() {
+      return COURSES.filter(c => state.enrolledIds.has(c.id));
+    }
+
+    function getTotalCredits() {
+      return getEnrolledCourses().reduce((sum, c) => sum + c.credits, 0);
+    }
+
+    // Build slot -> enrolled courses map
+    function buildEnrolledSlotMap() {
+      const map = new Map();
+      for (const c of getEnrolledCourses()) {
+        for (const s of c.slots) {
+          for (const p of s.p) {
+            const key = `${s.d}-${p}`;
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(c);
+          }
+        }
+      }
+      return map;
+    }
+
+    // Check if candidate course conflicts with enrolled courses (ignoring module-to-module co-scheduling)
+    function getConflictsForCourse(course, slotMap) {
+      if (state.enrolledIds.has(course.id)) return [];
+      const conflictNames = new Set();
+      for (const s of course.slots) {
+        for (const p of s.p) {
+          const existing = slotMap.get(`${s.d}-${p}`) || [];
+          for (const ex of existing) {
+            // Module courses intentionally share block-schedule slots in Medicine
+            if (course.isModule && ex.isModule) continue;
+            conflictNames.add(ex.name);
+          }
+        }
+      }
+      return Array.from(conflictNames);
+    }
+
+    // Calculate graduation progress for prior, planned (enrolled), and hovered preview
+    function computeGradProgress() {
+      const enrolled = getEnrolledCourses();
+      const hovered = state.hoveredCourseId && !state.enrolledIds.has(state.hoveredCourseId)
+        ? getCourseById(state.hoveredCourseId)
+        : null;
+
+      // Core categories
+      const priorCore = new Set(state.prior.coreCategories);
+      const plannedCore = new Set();
+      for (const c of enrolled) {
+        for (const t of c.tags) {
+          if (t.key === 'core' && t.coreCategory && !priorCore.has(t.coreCategory)) {
+            plannedCore.add(t.coreCategory);
+          }
+        }
+      }
+      const hoverCore = new Set();
+      if (hovered) {
+        for (const t of hovered.tags) {
+          if (t.key === 'core' && t.coreCategory && !priorCore.has(t.coreCategory) && !plannedCore.has(t.coreCategory)) {
+            hoverCore.add(t.coreCategory);
+          }
+        }
+      }
+
+      const result = {
+        core: {
+          prior: priorCore.size,
+          planned: plannedCore.size,
+          hover: hoverCore.size,
+          priorSet: priorCore,
+          plannedSet: plannedCore,
+          hoverSet: hoverCore
+        }
+      };
+
+      const creditKeys = ['crossCollege', 'english', 'info', 'humanities', 'emi', 'tcm'];
+      for (const k of creditKeys) {
+        const priorVal = Number(state.prior[k]) || 0;
+        let plannedVal = 0;
+        for (const c of enrolled) {
+          for (const t of c.tags) {
+            if (t.key === k) plannedVal += t.credits;
+          }
+        }
+        let hoverVal = 0;
+        if (hovered) {
+          for (const t of hovered.tags) {
+            if (t.key === k) hoverVal += t.credits;
+          }
+        }
+        result[k] = { prior: priorVal, planned: plannedVal, hover: hoverVal };
+      }
+      return result;
+    }
+
+    // Check if course helps any currently unmet graduation requirement
+    function getHelpfulRequirements(course, progress) {
+      const helpful = [];
+      for (const t of course.tags) {
+        if (t.key === 'core') {
+          const p = progress.core;
+          if (p.prior + p.planned < 3 && !p.priorSet.has(t.coreCategory) && !p.plannedSet.has(t.coreCategory)) {
+            helpful.push(`補核心：${t.coreCategory}`);
+          }
+        } else if (progress[t.key]) {
+          const rule = GRAD_RULES.find(r => r.key === t.key);
+          const cur = progress[t.key].prior + progress[t.key].planned;
+          if (rule && cur < rule.target) {
+            helpful.push(`補${rule.title}`);
+          }
+        }
+      }
+      return helpful;
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+    function buildEnrolledExamWeekMap() {
+      const map = new Map();
+      for (let w = 1; w <= 18; w++) map.set(w, []);
+      for (const c of getEnrolledCourses()) {
+        for (const ex of c.exams) {
+          map.get(ex.w).push({ course: c, label: ex.label });
+        }
+      }
+      return map;
+    }
+
+    function renderAll() {
+      const slotMap = buildEnrolledSlotMap();
+      const examMap = buildEnrolledExamWeekMap();
+      const progress = computeGradProgress();
+
+      renderHeader();
+      renderGradDashboard(progress);
+      renderActiveFilters();
+      renderCourseList(slotMap, progress, examMap);
+      renderTimetable(slotMap);
+      renderEnrolledList();
+      renderExamTimeline(examMap);
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderHeader() {
+      const total = getTotalCredits();
+      const pct = Math.min(100, (total / 28) * 100);
+      document.getElementById('headerCreditText').textContent = `${total.toFixed(1)} / 28`;
+      const bar = document.getElementById('headerCreditBar');
+      const status = document.getElementById('headerCreditStatus');
+      bar.style.width = `${pct}%`;
+
+      if (total > 28) {
+        bar.className = 'h-full bg-rose-600 rounded-full transition-all duration-300';
+        status.className = 'text-[11px] font-medium px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
+        status.textContent = '超過上限';
+      } else if (total < 9) {
+        bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        status.className = 'text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        status.textContent = '低於下限 9';
+      } else {
+        bar.className = 'h-full bg-teal-600 rounded-full transition-all duration-300';
+        status.className = 'text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        status.textContent = '符合區間';
+      }
+      document.getElementById('enrolledCountBadge').textContent = String(state.enrolledIds.size);
+    }
+
+    function renderGradDashboard(progress) {
+      const container = document.getElementById('gradCardsContainer');
+      const clearBtn = document.getElementById('btnClearGradFilter');
+      clearBtn.classList.toggle('hidden', !state.filters.gradKey);
+
+      container.innerHTML = GRAD_RULES.map(rule => {
+        const p = progress[rule.key];
+        const current = p.prior + p.planned;
+        const isDone = current >= rule.target;
+        const isSelected = state.filters.gradKey === rule.key;
+
+        const priorPct = Math.min(100, (p.prior / rule.target) * 100);
+        const plannedPct = Math.min(100 - priorPct, (p.planned / rule.target) * 100);
+        const hoverPct = Math.min(100 - priorPct - plannedPct, (p.hover / rule.target) * 100);
+
+        const missing = Math.max(0, rule.target - current);
+        const statusBadge = isDone
+          ? `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">已達標</span>`
+          : `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">缺 ${missing} ${rule.unit}</span>`;
+
+        const hoverBadge = p.hover > 0
+          ? `<span class="text-[11px] font-bold text-amber-700 animate-pulse">+${p.hover}</span>`
+          : '';
+
+        let corePillsHtml = '';
+        if (rule.key === 'core') {
+          corePillsHtml = `<div class="mt-2 flex flex-wrap gap-1">` + CORE_CATEGORIES.map(cat => {
+            if (p.priorSet.has(cat)) {
+              return `<span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-teal-600 text-white">${cat}</span>`;
+            }
+            if (p.plannedSet.has(cat)) {
+              return `<span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-sky-500 text-white striped-planned">${cat}</span>`;
+            }
+            if (p.hoverSet.has(cat)) {
+              return `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-200 text-amber-900 ring-1 ring-amber-400">+${cat}</span>`;
+            }
+            return `<span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-400">${cat}</span>`;
+          }).join('') + `</div>`;
+        }
+
+        return `
+          <button
+            type="button"
+            data-grad-key="${rule.key}"
+            class="grad-card w-full text-left p-3 rounded-xl border transition ${
+              isSelected
+                ? 'border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20'
+                : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-slate-50/60'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">${rule.title}</span>
+              <div class="flex items-center gap-1.5">
+                ${hoverBadge}
+                ${statusBadge}
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+              <span>${rule.subtitle}</span>
+              <span class="font-semibold text-slate-700">${current} / ${rule.target} ${rule.unit}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden flex">
+              <div class="h-full bg-teal-600 transition-all duration-300" style="width:${priorPct}%"></div>
+              <div class="h-full bg-sky-500 striped-planned transition-all duration-300" style="width:${plannedPct}%"></div>
+              <div class="h-full bg-amber-400 transition-all duration-200" style="width:${hoverPct}%"></div>
+            </div>
+            ${corePillsHtml}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveFilters() {
+      const chips = [];
+      const f = state.filters;
+      if (f.gradKey) {
+        const rule = GRAD_RULES.find(r => r.key === f.gradKey);
+        chips.push({ type: 'gradKey', label: `門檻：${rule ? rule.title : f.gradKey}` });
+      }
+      if (f.search.trim()) chips.push({ type: 'search', label: `關鍵字：${f.search.trim()}` });
+      if (f.campus !== 'all') chips.push({ type: 'campus', label: `校區：${f.campus}` });
+      if (f.dept !== 'all') chips.push({ type: 'dept', label: `系所：${f.dept}` });
+      if (f.day !== 'all') chips.push({ type: 'day', label: `星期${DAY_NAMES[f.day]}` });
+      if (f.period !== 'all') chips.push({ type: 'period', label: `第 ${f.period === 'M' ? '午間' : f.period} 節` });
+      if (f.noConflict) chips.push({ type: 'noConflict', label: '只看不衝堂' });
+      if (f.hideEnrolled) chips.push({ type: 'hideEnrolled', label: '隱藏已選' });
+
+      const bar = document.getElementById('activeFilterBar');
+      const chipsEl = document.getElementById('activeFilterChips');
+      if (chips.length === 0) {
+        bar.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      chipsEl.innerHTML = chips.map(c => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+          ${c.label}
+          <button type="button" data-remove-filter="${c.type}" class="hover:text-rose-600 ml-0.5" aria-label="移除${c.label}">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function getFilteredCourses(slotMap, progress) {
+      const f = state.filters;
+      const q = f.search.trim().toLowerCase();
+
+      let list = COURSES.filter(c => {
+        if (f.campus !== 'all' && c.campus !== f.campus) return false;
+        if (f.dept !== 'all' && c.dept !== f.dept) return false;
+        if (f.hideEnrolled && state.enrolledIds.has(c.id)) return false;
+
+        if (f.day !== 'all') {
+          const dayNum = Number(f.day);
+          const matchDay = c.slots.some(s => s.d === dayNum && (f.period === 'all' || s.p.includes(f.period)));
+          if (!matchDay) return false;
+        } else if (f.period !== 'all') {
+          const matchPeriod = c.slots.some(s => s.p.includes(f.period));
+          if (!matchPeriod) return false;
+        }
+
+        if (f.gradKey) {
+          const hasTag = c.tags.some(t => t.key === f.gradKey);
+          if (!hasTag) return false;
+        }
+
+        if (f.noConflict) {
+          const conflicts = getConflictsForCourse(c, slotMap);
+          if (conflicts.length > 0) return false;
+        }
+
+        if (q) {
+          const tagText = c.tags.map(t => t.label).join(' ');
+          const hay = `${c.id} ${c.name} ${c.teacher} ${c.dept} ${c.campus} ${tagText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'recommend') {
+        list.sort((a, b) => {
+          const aEnr = state.enrolledIds.has(a.id) ? 1 : 0;
+          const bEnr = state.enrolledIds.has(b.id) ? 1 : 0;
+          if (aEnr !== bEnr) return aEnr - bEnr;
+          const aHelp = getHelpfulRequirements(a, progress).length;
+          const bHelp = getHelpfulRequirements(b, progress).length;
+          if (aHelp !== bHelp) return bHelp - aHelp;
+          return a.id.localeCompare(b.id);
+        });
+      } else if (state.sort === 'creditsDesc') {
+        list.sort((a, b) => b.credits - a.credits || a.id.localeCompare(b.id));
+      } else {
+        list.sort((a, b) => a.id.localeCompare(b.id));
+      }
+
+      return list;
+    }
+
+    function renderCourseList(slotMap, progress, examMap) {
+      const list = getFilteredCourses(slotMap, progress);
+      const summary = document.getElementById('resultSummary');
+      summary.textContent = `找到 ${list.length} 門課程（共 ${COURSES.length} 門）`;
+
+      const container = document.getElementById('courseListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="search-x" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800">查無符合目前條件的課程</p>
+            <p class="text-xs text-slate-500 mt-1">可能是校區、時段與門檻條件交集為空，或「只看不衝堂」排除了課程。</p>
+            <button id="btnEmptyReset" type="button" class="mt-3 px-4 py-2 text-xs font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition">清除所有篩選條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const isEnrolled = state.enrolledIds.has(c.id);
+        const conflicts = getConflictsForCourse(c, slotMap);
+        const isConflict = conflicts.length > 0;
+        const remain = c.cap - c.enrolled;
+
+        // Guardrail warnings
+        const warnings = [];
+        if (isConflict) {
+          warnings.push(`<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md"><i data-lucide="alert-triangle" class="w-3 h-3"></i>衝堂：${conflicts.slice(0, 2).join('、')}</span>`);
+        }
+        if (c.isOwnCollegeGE) {
+          warnings.push(`<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md"><i data-lucide="info" class="w-3 h-3"></i>本院通識不計入跨學院 4 學分</span>`);
+        }
+        for (const t of c.tags) {
+          if (t.key === 'core' && t.coreCategory && (progress.core.priorSet.has(t.coreCategory) || (!isEnrolled && progress.core.plannedSet.has(t.coreCategory)))) {
+            warnings.push(`<span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md"><i data-lucide="repeat" class="w-3 h-3"></i>已修過「${t.coreCategory}」，不增加核心類別數</span>`);
+          }
+        }
+        if (!isEnrolled && examMap) {
+          const busyWeeks = c.exams.filter(ex => (examMap.get(ex.w) || []).length >= 3).map(ex => `W${ex.w}`);
+          if (busyWeeks.length > 0) {
+            warnings.push(`<span class="inline-flex items-center gap-1 text-[11px] font-medium text-orange-800 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md"><i data-lucide="calendar-clock" class="w-3 h-3"></i>考試密集週重疊（${busyWeeks.join('、')}）</span>`);
+          }
+        }
+
+        const tagPills = c.tags.map(t => {
+          const cls = TAG_STYLES[t.styleKey] || 'bg-slate-100 text-slate-700 border-slate-200';
+          return `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md border ${cls}">${t.label}</span>`;
+        }).join('');
+
+        const mergedBadge = c.mergedCount
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-50 text-sky-700 border border-sky-200">已合併 ${c.mergedCount} 筆多時段</span>`
+          : '';
+
+        const sampleBadge = c.source === 'sample'
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-500">示範通識/跨院課</span>`
+          : '';
+
+        const typeBadge = c.type === '必修'
+          ? `<span class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-teal-50 text-teal-800 border border-teal-200">必修</span>`
+          : c.type === '通識'
+          ? `<span class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-sky-50 text-sky-800 border border-sky-200">通識</span>`
+          : `<span class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-indigo-50 text-indigo-800 border border-indigo-200">選修</span>`;
+
+        const actionBtn = isEnrolled
+          ? `<button type="button" data-action="drop" data-course-id="${c.id}" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>退選
+             </button>`
+          : `<button type="button" data-action="add" data-course-id="${c.id}" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+               isConflict
+                 ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                 : 'bg-teal-700 text-white hover:bg-teal-800 shadow-sm'
+             }" ${isConflict ? 'disabled' : ''}>
+               <i data-lucide="plus" class="w-3.5 h-3.5"></i>${isConflict ? '衝堂' : '加選'}
+             </button>`;
+
+        return `
+          <article
+            data-hover-course="${c.id}"
+            class="course-card bg-white rounded-2xl border p-3.5 transition ${
+              isEnrolled
+                ? 'border-teal-200 bg-teal-50/20'
+                : isConflict
+                ? 'border-slate-200 opacity-85'
+                : 'border-slate-200 hover:border-teal-400 hover:shadow-sm'
+            }"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  ${typeBadge}
+                  <span class="text-xs font-mono font-semibold text-slate-500">${c.id}</span>
+                  <span class="text-xs font-bold text-slate-700">${c.credits} 學分</span>
+                  ${isEnrolled ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-600 text-white">已選</span>' : ''}
+                  ${mergedBadge}
+                  ${sampleBadge}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 leading-snug">${c.name}</h3>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>${c.teacher}</span>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>${c.campus}・${c.room}</span>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>${c.timeText}</span>
+                  <span class="inline-flex items-center gap-1 ${remain <= 5 ? 'text-rose-600 font-semibold' : ''}">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i>餘額 ${remain}/${c.cap}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-slate-600">
+                    <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-slate-400"></i>考試週：${c.exams.map(e => `W${e.w}`).join(' / ')}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-action="syllabus" data-course-id="${c.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>課綱
+                </button>
+                ${actionBtn}
+              </div>
+            </div>
+
+            ${(tagPills || warnings.length) ? `
+              <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                ${tagPills}
+                ${warnings.join('')}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderTimetable(slotMap) {
+      const tbody = document.getElementById('timetableBody');
+      const hovered = state.hoveredCourseId && !state.enrolledIds.has(state.hoveredCourseId)
+        ? getCourseById(state.hoveredCourseId)
+        : null;
+
+      const hoverSlots = new Set();
+      if (hovered) {
+        for (const s of hovered.slots) {
+          for (const p of s.p) hoverSlots.add(`${s.d}-${p}`);
+        }
+      }
+
+      tbody.innerHTML = PERIODS.map(period => {
+        const cells = [1, 2, 3, 4, 5, 6, 7].map(day => {
+          const key = `${day}-${period.id}`;
+          const coursesInSlot = slotMap.get(key) || [];
+          const isHoverSlot = hoverSlots.has(key);
+          const hasNonModuleConflict = isHoverSlot && coursesInSlot.some(ex => !(hovered.isModule && ex.isModule));
+
+          let cellBg = 'bg-white';
+          let content = '';
+
+          if (coursesInSlot.length >= 3) {
+            // Collapse overlapping module courses so timetable stays compact!
+            cellBg = 'bg-teal-50/70';
+            content = `
+              <button type="button" data-slot-key="${key}" class="slot-expand-btn w-full text-left p-1 rounded bg-teal-100/90 hover:bg-teal-200/80 border border-teal-300 text-teal-900 transition">
+                <div class="font-bold text-[10px] leading-tight">模組課 ×${coursesInSlot.length}</div>
+                <div class="text-[9px] text-teal-700">點選檢視</div>
+              </button>
+            `;
+          } else if (coursesInSlot.length > 0) {
+            content = coursesInSlot.map(c => {
+              const cls = c.type === '必修'
+                ? 'bg-teal-100/80 border-teal-300 text-teal-900'
+                : 'bg-indigo-100/80 border-indigo-300 text-indigo-900';
+              return `
+                <button type="button" data-action="syllabus" data-course-id="${c.id}" class="w-full text-left p-1 rounded border ${cls} mb-0.5 last:mb-0 hover:brightness-95 transition">
+                  <div class="font-semibold text-[10px] leading-tight line-clamp-2">${c.name}</div>
+                </button>
+              `;
+            }).join('');
+          }
+
+          if (isHoverSlot) {
+            if (hasNonModuleConflict) {
+              cellBg = 'bg-rose-100 ring-2 ring-inset ring-rose-500';
+              content += `<div class="mt-0.5 px-1 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold truncate">衝堂</div>`;
+            } else {
+              cellBg = 'bg-emerald-100 ring-2 ring-inset ring-emerald-500';
+              content += `<div class="mt-0.5 px-1 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold truncate">${hovered.name.slice(0, 6)}</div>`;
+            }
+          }
+
+          return `<td class="border border-slate-200 p-0.5 align-top h-11 ${cellBg} transition-colors">${content}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="border border-slate-200 bg-slate-50 px-1 py-1 text-center align-middle">
+              <div class="font-bold text-slate-700 text-[11px] leading-none">${period.label}</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">${period.time}</div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEnrolledList() {
+      const container = document.getElementById('viewEnrolled');
+      const enrolled = getEnrolledCourses();
+      if (enrolled.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">目前尚未選擇任何課程。</p>`;
+        return;
+      }
+
+      container.innerHTML = enrolled.map(c => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span class="font-mono text-slate-500">${c.id}</span>
+              <span class="font-bold text-teal-800">${c.credits} 學分</span>
+              <span class="text-slate-400">${c.type}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5">${c.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${c.timeText}</div>
+          </div>
+          <button type="button" data-action="drop" data-course-id="${c.id}" class="shrink-0 p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition" title="退選">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderExamTimeline(examMap) {
+      const container = document.getElementById('viewExams');
+      const hovered = state.hoveredCourseId && !state.enrolledIds.has(state.hoveredCourseId)
+        ? getCourseById(state.hoveredCourseId)
+        : null;
+      const hoverExamWeeks = new Set(hovered ? hovered.exams.map(e => e.w) : []);
+
+      // Summary of busiest weeks
+      const busyList = [];
+      for (let w = 1; w <= 18; w++) {
+        const cnt = (examMap.get(w) || []).length;
+        if (cnt >= 3) busyList.push(`W${w}（${cnt} 科）`);
+      }
+
+      const gridCells = [];
+      for (let w = 1; w <= 18; w++) {
+        const items = examMap.get(w) || [];
+        const cnt = items.length;
+        const isHoverW = hoverExamWeeks.has(w);
+        let tone = 'bg-slate-50 border-slate-200 text-slate-500';
+        if (cnt >= 4) tone = 'bg-rose-50 border-rose-300 text-rose-800';
+        else if (cnt >= 2) tone = 'bg-amber-50 border-amber-300 text-amber-800';
+        else if (cnt === 1) tone = 'bg-teal-50 border-teal-200 text-teal-800';
+
+        const ring = isHoverW ? 'ring-2 ring-indigo-500 ring-offset-1' : '';
+        gridCells.push(`
+          <button type="button" data-exam-week="${w}" class="exam-week-btn p-2 rounded-xl border text-left transition hover:brightness-95 ${tone} ${ring}">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold">W${w}</span>
+              ${isHoverW ? '<span class="text-[10px] font-bold text-indigo-700">+1</span>' : ''}
+            </div>
+            <div class="text-[10px] mt-0.5 font-semibold">${cnt > 0 ? `${cnt} 科考試` : '無考試'}</div>
+          </button>
+        `);
+      }
+
+      // Upcoming/notable exam weeks list
+      const examWeekRows = [];
+      for (let w = 1; w <= 18; w++) {
+        const items = examMap.get(w) || [];
+        if (items.length === 0) continue;
+        examWeekRows.push(`
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-900">第 ${w} 週</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${items.length >= 4 ? 'bg-rose-100 text-rose-800' : items.length >= 2 ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">共 ${items.length} 項考試</span>
+            </div>
+            <div class="space-y-1">
+              ${items.map(it => `
+                <div class="flex items-center justify-between text-[11px] gap-2">
+                  <button type="button" data-action="syllabus" data-course-id="${it.course.id}" class="text-left font-medium text-slate-700 hover:text-teal-700 hover:underline truncate">${it.course.name}</button>
+                  <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${it.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-teal-700"></i>
+            18 週考試熱度總覽（已選課程）
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">
+            ${busyList.length ? `考試密集週：<span class="font-semibold text-rose-700">${busyList.join('、')}</span>` : '目前沒有超過 3 科撞考的週次。'}
+          </p>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-1.5">
+          ${gridCells.join('')}
+        </div>
+        <div class="space-y-2 pt-1">
+          <div class="text-[11px] font-bold text-slate-500 px-0.5">各考試週明細（點課名看完整 18 週進度）</div>
+          ${examWeekRows.join('') || '<p class="text-xs text-slate-400 text-center py-4">尚無已選課程考試紀錄。</p>'}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. ACTIONS, MODALS & TOASTS
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-rose-700 text-white'
+        : type === 'warn'
+        ? 'bg-amber-700 text-white'
+        : 'bg-slate-900 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 ${style} transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function addCourse(courseId) {
+      const c = getCourseById(courseId);
+      if (!c) return;
+      const slotMap = buildEnrolledSlotMap();
+      const conflicts = getConflictsForCourse(c, slotMap);
+      if (conflicts.length > 0) {
+        showToast(`無法加選：與「${conflicts[0]}」衝堂`, 'error');
+        return;
+      }
+      state.enrolledIds.add(c.id);
+      state.hoveredCourseId = null;
+      renderAll();
+      if (getTotalCredits() > 28) {
+        showToast(`已加選「${c.name}」，但已超過學分上限 28！`, 'warn');
+      } else {
+        showToast(`已加選「${c.name}」（+${c.credits} 學分）`);
+      }
+    }
+
+    function requestDropCourse(courseId) {
+      const c = getCourseById(courseId);
+      if (!c) return;
+      if (c.type === '必修') {
+        openModal(
+          '確認退選必修課程',
+          `<p class="text-slate-700">您確定要退選必修課程 <strong>${c.name}</strong>（${c.id}，${c.credits} 學分）嗎？退選後可能影響本學期專業進度。</p>`,
+          `<button type="button" id="btnCancelModal" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">取消</button>
+           <button type="button" id="btnConfirmDrop" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700">確認退選</button>`
+        );
+        document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+        document.getElementById('btnConfirmDrop').addEventListener('click', () => {
+          state.enrolledIds.delete(c.id);
+          closeModal();
+          renderAll();
+          showToast(`已退選「${c.name}」`);
+        });
+      } else {
+        state.enrolledIds.delete(c.id);
+        renderAll();
+        showToast(`已退選「${c.name}」`);
+      }
+    }
+
+    function openSyllabusModal(courseId) {
+      const c = getCourseById(courseId);
+      if (!c) return;
+      const tagsHtml = c.tags.length
+        ? c.tags.map(t => `<span class="px-2 py-0.5 text-xs font-semibold rounded-md border ${TAG_STYLES[t.styleKey] || 'bg-slate-100'}">${t.label}</span>`).join(' ')
+        : '<span class="text-xs text-slate-400">無特殊畢業門檻標籤</span>';
+
+      openModal(
+        `${c.name}（${c.id}）`,
+        `
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">開課系所：</span><span class="font-semibold text-slate-800">${c.dept}</span></div>
+              <div><span class="text-slate-400">學分／修別：</span><span class="font-semibold text-slate-800">${c.credits} 學分（${c.type}）</span></div>
+              <div><span class="text-slate-400">授課教師：</span><span class="font-semibold text-slate-800">${c.teacher}</span></div>
+              <div><span class="text-slate-400">校區／教室：</span><span class="font-semibold text-slate-800">${c.campus}・${c.room}</span></div>
+              <div class="col-span-2"><span class="text-slate-400">上課時間：</span><span class="font-semibold text-slate-800">${c.timeText}</span></div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-800 mb-1">畢業門檻認列標籤</div>
+              <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-800 mb-1">課程簡介</div>
+              <p class="text-slate-600 leading-relaxed">${c.summary}</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="font-bold text-slate-800">18 週預計進度與考試週次（整合自課程查詢系統）</div>
+                <span class="text-[11px] font-semibold text-rose-700">考試週：${c.exams.map(e => `W${e.w}`).join('、')}</span>
+              </div>
+              <div class="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead class="bg-slate-50 sticky top-0 text-slate-500">
+                    <tr>
+                      <th class="py-1.5 px-2.5 border-b border-slate-200 w-16">週次</th>
+                      <th class="py-1.5 px-2.5 border-b border-slate-200">預計進度與評量</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${c.weeks.map(wk => `
+                      <tr class="${wk.exam ? 'bg-rose-50/80' : 'odd:bg-white even:bg-slate-50/40'}">
+                        <td class="py-1.5 px-2.5 border-b border-slate-100 font-bold ${wk.exam ? 'text-rose-700' : 'text-slate-600'}">第 ${wk.w} 週</td>
+                        <td class="py-1.5 px-2.5 border-b border-slate-100 ${wk.exam ? 'font-bold text-rose-800' : 'text-slate-700'}">
+                          ${wk.topic}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `,
+        `<button type="button" id="btnCloseSyllabus" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">關閉</button>`
+      );
+      document.getElementById('btnCloseSyllabus').addEventListener('click', closeModal);
+    }
+
+    function openSlotGroupModal(slotKey) {
+      const slotMap = buildEnrolledSlotMap();
+      const courses = slotMap.get(slotKey) || [];
+      const [d, p] = slotKey.split('-');
+      const pObj = PERIODS.find(x => x.id === p);
+
+      openModal(
+        `星期${DAY_NAMES[d]} 第 ${pObj ? pObj.label : p} 節（${courses.length} 門模組課程）`,
+        `
+          <p class="text-xs text-slate-500 mb-3">醫學系區塊整合課程共用同一上課時段，系統自動收合以保持課表簡潔：</p>
+          <div class="space-y-2">
+            ${courses.map(c => `
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-900">${c.name}</div>
+                  <div class="text-[11px] text-slate-500">${c.id}｜${c.credits} 學分｜${c.room}</div>
+                </div>
+                <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-teal-100 text-teal-800">${c.type}</span>
+              </div>
+            `).join('')}
+          </div>
+        `,
+        `<button type="button" id="btnCloseSlotModal" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">關閉</button>`
+      );
+      document.getElementById('btnCloseSlotModal').addEventListener('click', closeModal);
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openPriorModal() {
+      const body = document.getElementById('priorModalBody');
+      const coreChecks = CORE_CATEGORIES.map(cat => {
+        const checked = state.prior.coreCategories.includes(cat) ? 'checked' : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+            <input type="checkbox" class="prior-core-chk rounded text-teal-600" value="${cat}" ${checked} />
+            <span>${cat}</span>
+          </label>
+        `;
+      }).join('');
+
+      const creditInputs = GRAD_RULES.filter(r => r.key !== 'core').map(r => `
+        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 last:border-0">
+          <div>
+            <div class="font-semibold text-slate-800">${r.title}</div>
+            <div class="text-[11px] text-slate-400">畢業標準：${r.target} 學分</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500">已修</span>
+            <input type="number" min="0" max="12" step="1" data-prior-key="${r.key}" value="${state.prior[r.key]}" class="prior-num-input w-16 px-2 py-1 text-right font-semibold border border-slate-300 rounded-lg" />
+            <span class="text-slate-500">學分</span>
+          </div>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <div>
+          <div class="font-bold text-slate-800 mb-1.5">五大核心通識（已修畢類別，須至少 3 類）</div>
+          <div class="flex flex-wrap gap-1.5">${coreChecks}</div>
+        </div>
+        <div class="pt-2 border-t border-slate-200">${creditInputs}</div>
+      `;
+      document.getElementById('priorModalOverlay').classList.remove('hidden');
+    }
+
+    function resetAllFilters() {
+      state.filters = {
+        search: '',
+        campus: 'all',
+        dept: 'all',
+        day: 'all',
+        period: 'all',
+        noConflict: false,
+        hideEnrolled: false,
+        gradKey: null
+      };
+      syncFilterControlsFromState();
+      renderAll();
+    }
+
+    function syncFilterControlsFromState() {
+      const f = state.filters;
+      document.getElementById('searchInput').value = f.search;
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !f.search);
+      document.getElementById('deptSelect').value = f.dept;
+      document.getElementById('daySelect').value = f.day;
+      document.getElementById('periodSelect').value = f.period;
+      document.getElementById('chkNoConflict').checked = f.noConflict;
+      document.getElementById('chkHideEnrolled').checked = f.hideEnrolled;
+      document.querySelectorAll('.campus-btn').forEach(btn => {
+        const active = btn.dataset.campus === f.campus;
+        btn.className = active
+          ? 'campus-btn px-2.5 py-1 rounded-md font-semibold bg-white text-teal-800 shadow-sm'
+          : 'campus-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function switchMobileTab(tab) {
+      state.mobileTab = tab;
+      const map = { grad: 'panelGrad', courses: 'panelCourses', schedule: 'panelSchedule' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (k === tab) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+          el.classList.add('lg:block');
+        }
+      });
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.dataset.mobileTab === tab;
+        btn.className = active
+          ? 'mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white border border-teal-700'
+          : 'mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200';
+      });
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.filters.search = e.target.value;
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !state.filters.search);
+      renderAll();
+    });
+
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      state.filters.search = '';
+      syncFilterControlsFromState();
+      renderAll();
+    });
+
+    document.querySelectorAll('.campus-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filters.campus = btn.dataset.campus;
+        syncFilterControlsFromState();
+        renderAll();
+      });
+    });
+
+    document.getElementById('deptSelect').addEventListener('change', e => {
+      state.filters.dept = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('daySelect').addEventListener('change', e => {
+      state.filters.day = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('periodSelect').addEventListener('change', e => {
+      state.filters.period = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('chkNoConflict').addEventListener('change', e => {
+      state.filters.noConflict = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById('chkHideEnrolled').addEventListener('change', e => {
+      state.filters.hideEnrolled = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      state.sort = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btnResetAllFilters').addEventListener('click', resetAllFilters);
+
+    document.getElementById('btnClearGradFilter').addEventListener('click', () => {
+      state.filters.gradKey = null;
+      renderAll();
+    });
+
+    // Delegate Graduation Card Clicks
+    document.getElementById('gradCardsContainer').addEventListener('click', e => {
+      const card = e.target.closest('.grad-card');
+      if (!card) return;
+      const key = card.dataset.gradKey;
+      state.filters.gradKey = state.filters.gradKey === key ? null : key;
+      if (window.innerWidth < 1024 && state.filters.gradKey) {
+        switchMobileTab('courses');
+      }
+      renderAll();
+    });
+
+    // Delegate Active Filter Chip Removals
+    document.getElementById('activeFilterChips').addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-filter]');
+      if (!btn) return;
+      const type = btn.dataset.removeFilter;
+      if (type === 'search') state.filters.search = '';
+      else if (type === 'gradKey') state.filters.gradKey = null;
+      else if (type === 'noConflict' || type === 'hideEnrolled') state.filters[type] = false;
+      else state.filters[type] = 'all';
+      syncFilterControlsFromState();
+      renderAll();
+    });
+
+    // Delegate Course List Clicks & Hover Previews
+    const courseListEl = document.getElementById('courseListContainer');
+    courseListEl.addEventListener('click', e => {
+      if (e.target.closest('#btnEmptyReset')) {
+        resetAllFilters();
+        return;
+      }
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, courseId } = btn.dataset;
+      if (action === 'add') addCourse(courseId);
+      else if (action === 'drop') requestDropCourse(courseId);
+      else if (action === 'syllabus') openSyllabusModal(courseId);
+    });
+
+    courseListEl.addEventListener('mouseover', e => {
+      const card = e.target.closest('.course-card');
+      const id = card ? card.dataset.hoverCourse : null;
+      if (id !== state.hoveredCourseId) {
+        state.hoveredCourseId = id;
+        const slotMap = buildEnrolledSlotMap();
+        renderTimetable(slotMap);
+        renderGradDashboard(computeGradProgress());
+        renderExamTimeline(buildEnrolledExamWeekMap());
+      }
+    });
+
+    courseListEl.addEventListener('mouseleave', () => {
+      if (state.hoveredCourseId !== null) {
+        state.hoveredCourseId = null;
+        const slotMap = buildEnrolledSlotMap();
+        renderTimetable(slotMap);
+        renderGradDashboard(computeGradProgress());
+        renderExamTimeline(buildEnrolledExamWeekMap());
+      }
+    });
+
+    // Delegate Timetable & Enrolled List Clicks
+    document.getElementById('timetableBody').addEventListener('click', e => {
+      const expandBtn = e.target.closest('.slot-expand-btn');
+      if (expandBtn) {
+        openSlotGroupModal(expandBtn.dataset.slotKey);
+        return;
+      }
+      const sylBtn = e.target.closest('[data-action="syllabus"]');
+      if (sylBtn) openSyllabusModal(sylBtn.dataset.courseId);
+    });
+
+    document.getElementById('viewEnrolled').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action="drop"]');
+      if (btn) requestDropCourse(btn.dataset.courseId);
+    });
+
+    // Right Panel Tabs
+    function setRightTab(tab) {
+      state.rightTab = tab;
+      const views = { timetable: 'viewTimetable', enrolled: 'viewEnrolled', exams: 'viewExams' };
+      const tabs = { timetable: 'tabTimetable', enrolled: 'tabEnrolled', exams: 'tabExams' };
+      Object.entries(views).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle('hidden', k !== tab);
+      });
+      Object.entries(tabs).forEach(([k, id]) => {
+        document.getElementById(id).className = k === tab
+          ? 'px-3 py-2 text-xs font-bold border-b-2 border-teal-700 text-teal-800'
+          : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+      });
+    }
+
+    document.getElementById('tabTimetable').addEventListener('click', () => setRightTab('timetable'));
+    document.getElementById('tabEnrolled').addEventListener('click', () => setRightTab('enrolled'));
+    document.getElementById('tabExams').addEventListener('click', () => setRightTab('exams'));
+
+    document.getElementById('viewExams').addEventListener('click', e => {
+      const sylBtn = e.target.closest('[data-action="syllabus"]');
+      if (sylBtn) {
+        openSyllabusModal(sylBtn.dataset.courseId);
+        return;
+      }
+      const weekBtn = e.target.closest('.exam-week-btn');
+      if (weekBtn) {
+        const w = Number(weekBtn.dataset.examWeek);
+        const items = buildEnrolledExamWeekMap().get(w) || [];
+        openModal(
+          `第 ${w} 週考試與評量清單（共 ${items.length} 項）`,
+          items.length
+            ? `<div class="space-y-2">${items.map(it => `
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">${it.course.name}</div>
+                    <div class="text-[11px] text-slate-500">${it.course.id}｜${it.course.timeText}</div>
+                  </div>
+                  <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-rose-100 text-rose-800">${it.label}</span>
+                </div>`).join('')}</div>`
+            : `<p class="text-xs text-slate-500">第 ${w} 週目前沒有已選課程的考試或評量。</p>`,
+          `<button type="button" id="btnCloseWeekModal" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">關閉</button>`
+        );
+        document.getElementById('btnCloseWeekModal').addEventListener('click', closeModal);
+      }
+    });
+
+    // Mobile Tabs
+    document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMobileTab(btn.dataset.mobileTab));
+    });
+
+    // Modals
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    document.getElementById('btnOpenPriorModal').addEventListener('click', openPriorModal);
+    document.getElementById('btnClosePriorModal').addEventListener('click', () => {
+      document.getElementById('priorModalOverlay').classList.add('hidden');
+    });
+    document.getElementById('priorModalOverlay').addEventListener('click', e => {
+      if (e.target.id === 'priorModalOverlay') document.getElementById('priorModalOverlay').classList.add('hidden');
+    });
+    document.getElementById('btnResetPrior').addEventListener('click', () => {
+      state.prior = JSON.parse(JSON.stringify(DEFAULT_PRIOR));
+      openPriorModal();
+      renderAll();
+      showToast('已恢復預設畢業審查進度');
+    });
+    document.getElementById('btnSavePrior').addEventListener('click', () => {
+      const selectedCores = Array.from(document.querySelectorAll('.prior-core-chk:checked')).map(el => el.value);
+      state.prior.coreCategories = selectedCores;
+      document.querySelectorAll('.prior-num-input').forEach(inp => {
+        state.prior[inp.dataset.priorKey] = Math.max(0, Number(inp.value) || 0);
+      });
+      document.getElementById('priorModalOverlay').classList.add('hidden');
+      renderAll();
+      showToast('已更新歷年已修門檻設定');
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>

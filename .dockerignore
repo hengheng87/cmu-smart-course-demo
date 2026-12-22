@@ -1,0 +1,14 @@
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.pyc
+*.pyo
+*.zip
+.venv
+venv
+backend/data/cmu_demo.db
+backend/data/cmu_demo.db-wal
+backend/data/cmu_demo.db-shm
+tests
+docs

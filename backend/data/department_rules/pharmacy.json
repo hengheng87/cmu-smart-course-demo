@@ -1,0 +1,107 @@
+{
+  "department_id": "pharmacy",
+  "student_id": "stu_pharm_01",
+  "student_label": "藥學系 三年級（示範帳號）",
+  "department_name": "藥學系",
+  "college_name": "藥學院",
+  "grade": 3,
+  "term": "1152",
+  "phase": "預選",
+  "credit_min": 9,
+  "credit_max": 28,
+  "total_required_credits": 172,
+  "school_required_credits": 128,
+  "description": "多系所擴充範本：藥學院開設之「藥物探索與現代生技」對藥學系學生屬本院通識（不計入跨學院），但對醫學系學生屬跨學院通識。",
+  "default_enrolled_ids": [
+    "03U002101/A",
+    "03U002108/A",
+    "03U002204/A",
+    "03U002310/A",
+    "TCM00208/01"
+  ],
+  "default_prior": {
+    "coreCategories": ["自然科學類"],
+    "crossCollege": 2,
+    "english": 4,
+    "info": 0,
+    "humanities": 2,
+    "emi": 2,
+    "tcm": 2
+  },
+  "hidden_rules": [
+    { "key": "core", "title": "五大核心通識", "unit": "類", "target": 3, "subtitle": "五大類至少須修滿 3 類" },
+    { "key": "crossCollege", "title": "跨學院通識", "unit": "學分", "target": 4, "subtitle": "須非藥學院開設" },
+    { "key": "english", "title": "英文能力", "unit": "學分", "target": 4, "subtitle": "大一英文／藥學英語" },
+    { "key": "info", "title": "資訊能力", "unit": "學分", "target": 2, "subtitle": "資料科學／生醫資訊" },
+    { "key": "humanities", "title": "藥事倫理與人文", "unit": "學分", "target": 4, "subtitle": "醫藥倫理／溝通技巧" },
+    { "key": "emi", "title": "EMI 課程", "unit": "學分", "target": 4, "subtitle": "全英語授課認列" },
+    { "key": "tcm", "title": "中藥學門", "unit": "學分", "target": 6, "subtitle": "中藥方劑／生藥應用" }
+  ],
+  "official_summary_rules": [
+    { "category": "本系總學分", "required": 172, "unit": "學分", "group": "總覽", "prior_earned": 72 },
+    { "category": "本校總學分", "required": 128, "unit": "學分", "group": "總覽", "prior_earned": 72 },
+    { "category": "系定必修", "required": 88, "unit": "學分", "group": "專業必修", "prior_earned": 48 },
+    { "category": "臨床教學", "required": 16, "unit": "學分", "group": "實習", "prior_earned": 0 },
+    { "category": "藥學實習", "required": 18, "unit": "學分", "group": "實習", "prior_earned": 0 },
+    { "category": "通識學分", "required": 24, "unit": "學分", "group": "通識", "prior_earned": 14 },
+    { "category": "通識一核心、跨學院", "required": 21, "unit": "學分", "group": "通識", "prior_earned": 9 },
+    { "category": "系定選修", "required": 16, "unit": "學分", "group": "專業選修", "prior_earned": 6 },
+    { "category": "系定選修-醫學人文", "required": 4, "unit": "學分", "group": "專業選修", "prior_earned": 2 },
+    { "category": "系定選修-中醫藥課程", "required": 6, "unit": "學分", "group": "專業選修", "prior_earned": 2 },
+    { "category": "通識課程一英語文課程", "required": 4, "unit": "學分", "group": "通識", "prior_earned": 4 },
+    { "category": "通識課程一資訊", "required": 2, "unit": "學分", "group": "通識", "prior_earned": 0 },
+    { "category": "體育類課程", "required": 2, "unit": "學分", "group": "體育", "prior_earned": 2 },
+    { "category": "通識課程一服務學習", "required": 1, "unit": "學分", "group": "通識", "prior_earned": 1 },
+    { "category": "自由選修", "required": 0, "unit": "學分", "group": "其他選修", "prior_earned": 2 },
+    { "category": "共同選修類", "required": 0, "unit": "學分", "group": "其他選修", "prior_earned": 0 },
+    { "category": "共同整合課程-自由選修", "required": 0, "unit": "學分", "group": "其他選修", "prior_earned": 0 },
+    { "category": "基本能力:操行", "required": 1, "unit": "通過", "group": "基本能力", "prior_earned": 1 },
+    { "category": "基本能力:服務教育(時數)", "required": 1, "unit": "通過", "group": "基本能力", "prior_earned": 1 },
+    { "category": "基本能力:英文能力", "required": 1, "unit": "通過", "group": "基本能力", "prior_earned": 1 },
+    { "category": "基本能力:通識教育活動", "required": 1, "unit": "通過", "group": "基本能力", "prior_earned": 1 },
+    { "category": "基本能力:心肺復甦術", "required": 1, "unit": "通過", "group": "基本能力", "prior_earned": 1 }
+  ],
+  "default_ge_courses": [
+    {
+      "record_id": "pharm_ge_1",
+      "year": "113",
+      "term": "1",
+      "course_name": "有機合成與生活科學",
+      "credits": 2,
+      "offering_college": "生命科學院",
+      "current_code": "0025",
+      "default_code": "0025",
+      "allowed_codes": ["0025", "0041"]
+    },
+    {
+      "record_id": "pharm_ge_2",
+      "year": "114",
+      "term": "1",
+      "course_name": "公共衛生與藥物政策",
+      "credits": 2,
+      "offering_college": "公共衛生學院",
+      "current_code": "0031",
+      "default_code": "0031",
+      "allowed_codes": ["0031", "0024"]
+    },
+    {
+      "record_id": "pharm_ge_3",
+      "year": "114",
+      "term": "2",
+      "course_name": "口腔照護與社區藥事",
+      "credits": 2,
+      "offering_college": "牙醫學院",
+      "current_code": "0028",
+      "default_code": "0028",
+      "allowed_codes": ["0028", "0024"]
+    }
+  ],
+  "non_curriculum_courses": [
+    { "category": "自由選修", "course_name": "AI 藥物篩選黑客松", "credits": 1, "note": "微學分認列（去識別示範）" }
+  ],
+  "curriculum_mapping_sample": [
+    { "category": "系定必修", "req_term": "1上", "code": "03U000101", "req_name": "分析化學及實驗", "req_type": "必修", "req_credits": 4, "pass_year": "113", "pass_term": "1", "pass_name": "分析化學及實驗", "pass_type": "必修", "pass_credits": 4 },
+    { "category": "系定必修", "req_term": "2上", "code": "03U000205", "req_name": "有機化學(二)", "req_type": "必修", "req_credits": 3, "pass_year": "114", "pass_term": "1", "pass_name": "有機化學(二)", "pass_type": "必修", "pass_credits": 3 },
+    { "category": "系定選修-中醫藥課程", "req_term": "2下", "code": "03U000310", "req_name": "中藥學概論", "req_type": "選修", "req_credits": 2, "pass_year": "114", "pass_term": "2", "pass_name": "中藥學概論", "pass_type": "選修", "pass_credits": 2 }
+  ]
+}

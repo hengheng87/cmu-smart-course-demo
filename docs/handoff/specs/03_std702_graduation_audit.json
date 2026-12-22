@@ -1,0 +1,215 @@
+{
+  "system_name": "中國醫藥大學學生資訊系統｜畢業審查紀錄 (STD702)",
+  "url": "https://web1.cmu.edu.tw/student/grade/STD702",
+  "privacy_note": "All student PII (name, student ID, personal grades, pass/fail status) has been strictly excluded. Contains schema and official department rules only.",
+  "page_tables": [
+    {
+      "table": "表格 1：通識領域課程歸屬表",
+      "columns": [
+        "學年度",
+        "學期",
+        "通識課程",
+        "目前歸屬通識領域 (可下拉修改並儲存)"
+      ]
+    },
+    {
+      "table": "表格 2：學生課程學分總表",
+      "columns": [
+        "課程規畫分類",
+        "應修學分數(次數)",
+        "取得的學分數(次數)",
+        "是否通過",
+        "備註"
+      ]
+    },
+    {
+      "table": "表格 3：非課規課程",
+      "columns": [
+        "類別",
+        "課程名稱",
+        "學分",
+        "備註"
+      ]
+    },
+    {
+      "table": "表格 4：學生成績通過科目對照課程規畫表(*表示暫定及格)",
+      "columns": [
+        "類別",
+        "學期",
+        "課號",
+        "應修課名",
+        "修別",
+        "學分",
+        "學年度",
+        "學期",
+        "已通過課名",
+        "修別",
+        "學分"
+      ]
+    }
+  ],
+  "medicine_official_summary_rules": [
+    {
+      "category": "本系總學分",
+      "required": 230,
+      "unit": "學分"
+    },
+    {
+      "category": "本校總學分",
+      "required": 128,
+      "unit": "學分"
+    },
+    {
+      "category": "系定必修",
+      "required": 94,
+      "unit": "學分"
+    },
+    {
+      "category": "臨床教學",
+      "required": 50,
+      "unit": "學分"
+    },
+    {
+      "category": "西醫實習",
+      "required": 38,
+      "unit": "學分"
+    },
+    {
+      "category": "通識學分",
+      "required": 24,
+      "unit": "學分"
+    },
+    {
+      "category": "通識一核心、跨學院",
+      "required": 21,
+      "unit": "學分"
+    },
+    {
+      "category": "系定選修",
+      "required": 9,
+      "unit": "學分"
+    },
+    {
+      "category": "系定選修-醫學人文",
+      "required": 6,
+      "unit": "學分"
+    },
+    {
+      "category": "系定選修-中醫藥課程",
+      "required": 5,
+      "unit": "學分"
+    },
+    {
+      "category": "通識課程一英語文課程",
+      "required": 4,
+      "unit": "學分"
+    },
+    {
+      "category": "通識課程一資訊",
+      "required": 2,
+      "unit": "學分"
+    },
+    {
+      "category": "體育類課程",
+      "required": 2,
+      "unit": "學分"
+    },
+    {
+      "category": "通識課程一服務學習",
+      "required": 1,
+      "unit": "學分"
+    },
+    {
+      "category": "自由選修",
+      "required": 0,
+      "unit": "學分"
+    },
+    {
+      "category": "共同選修類",
+      "required": 0,
+      "unit": "學分"
+    },
+    {
+      "category": "共同整合課程-自由選修",
+      "required": 0,
+      "unit": "學分"
+    },
+    {
+      "category": "基本能力:操行",
+      "required": 1,
+      "unit": "通過"
+    },
+    {
+      "category": "基本能力:服務教育(時數)",
+      "required": 1,
+      "unit": "通過"
+    },
+    {
+      "category": "基本能力:英文能力",
+      "required": 1,
+      "unit": "通過"
+    },
+    {
+      "category": "基本能力:通識教育活動",
+      "required": 1,
+      "unit": "通過"
+    },
+    {
+      "category": "基本能力:心肺復甦術",
+      "required": 1,
+      "unit": "通過"
+    }
+  ],
+  "critical_hidden_or_unbroken_rules_to_highlight_in_new_ui": {
+    "note": "STD702 currently lumps GE into 21/24 credits and does NOT explicitly break down EMI or core-category diversity; the new integrated UI MUST surface these clearly.",
+    "rules": [
+      {
+        "key": "core_diversity",
+        "label": "五大核心通識類別",
+        "rule": "五大類（語文、人文藝術、社會科學、自然科學、運動知能）至少須涵蓋 3 類"
+      },
+      {
+        "key": "cross_college_ge",
+        "label": "跨學院通識",
+        "required_credits": 4,
+        "rule": "須修習非醫學院開設之學院通識，本院通識不採計"
+      },
+      {
+        "key": "english",
+        "label": "英文能力（英語文課程）",
+        "required_credits": 4
+      },
+      {
+        "key": "info",
+        "label": "資訊能力",
+        "required_credits": 2
+      },
+      {
+        "key": "medical_humanities",
+        "label": "醫學人文",
+        "required_credits": 6
+      },
+      {
+        "key": "emi",
+        "label": "EMI 課程",
+        "required_credits": 4,
+        "rule": "STD702 目前未獨立列項，極易漏修"
+      },
+      {
+        "key": "tcm",
+        "label": "中醫藥課程",
+        "required_credits": 5
+      }
+    ]
+  },
+  "observed_ge_reassignment_codes": {
+    "0022": "核心通識一語文類",
+    "0023": "核心通識一人文藝術類",
+    "0024": "核心通識一社會科學類",
+    "0025": "核心通識一自然科學類",
+    "0028": "學院通識一牙醫學院",
+    "0034": "通識課程一資訊",
+    "0041": "學院通識-生命科學院",
+    "0042": "通識課程一服務學習"
+  }
+}

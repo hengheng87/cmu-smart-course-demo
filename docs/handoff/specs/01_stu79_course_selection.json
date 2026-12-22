@@ -1,0 +1,240 @@
+{
+  "system_name": "中國醫藥大學選課系統 (CMU Course Selection System)",
+  "url": "https://stu79.cmu.edu.tw/main.aspx",
+  "login_url": "https://stu79.cmu.edu.tw/Default.aspx",
+  "observed_tech_stack": {
+    "framework": "ASP.NET WebForms (.aspx, __doPostBack full-page reload on every filter change)",
+    "ui_widgets": "Mixed Select2 (ddlDept, ddlCampus) + native HTML <select> (ddlWeek1, ddlWeek2, ddlGrade)",
+    "auth": "Campus Portal SSO redirect"
+  },
+  "term_context": {
+    "term": "1152",
+    "phase": "預選",
+    "department": "醫學系",
+    "grade": 3,
+    "credit_min": 9,
+    "credit_max": 28
+  },
+  "controls_and_ux_issues": [
+    {
+      "id": "ddlWeek1",
+      "label": "星期",
+      "options": [
+        "",
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六",
+        "星期日"
+      ],
+      "issue": "Triggers full PostBack; selecting day without period returns blank list with zero message."
+    },
+    {
+      "id": "ddlWeek2",
+      "label": "節次",
+      "options": [
+        "",
+        "01",
+        "02",
+        "03",
+        "04",
+        "午間",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "issue": "No clock times shown; label claims '(不分系所)' but still AND-filters with prefilled dept/grade."
+    },
+    {
+      "id": "ddlCampus",
+      "label": "校區",
+      "options": [
+        "",
+        "水湳總校區",
+        "英才校區",
+        "北港校區"
+      ],
+      "issue": "Uses Select2 with English placeholder 'Select' for only 3 items."
+    },
+    {
+      "id": "ddlDept",
+      "label": "系所",
+      "option_count": 90,
+      "issue": "Flat list of 90 options with no grouping; dropdown height shows only ~5 rows."
+    },
+    {
+      "id": "ddlGrade",
+      "label": "年級",
+      "options": [
+        "",
+        "一年級",
+        "二年級",
+        "三年級",
+        "四年級",
+        "五年級",
+        "六年級",
+        "七年級",
+        "八年級"
+      ],
+      "issue": "Native <select> mismatched with Select2."
+    },
+    {
+      "id": "tb_Cos_Id",
+      "label": "課程編號",
+      "issue": "No search/clear button, no placeholder, only matches course code prefix (searching Chinese course name yields blank list with no message)."
+    },
+    {
+      "id": "cb_OnlySearchByCosId",
+      "label": "只使用課程編號搜尋",
+      "issue": "Checking it triggers PostBack but does NOT disable or dim other dropdowns."
+    }
+  ],
+  "structural_ui_issues": [
+    "Integrated module courses (e.g. 01U001172/AB, 01U001173/AB) are split into 4 duplicate rows with separate '+' buttons.",
+    "Course rows are comma-separated plain strings without table columns; missing teacher, room, remaining seats, and conflict indicators.",
+    "Enrolled courses remain listed with active green '+' in the left panel; red text has no legend.",
+    "Low-contrast color palette: bright red/blue text on green background; dark teal timetable with black text.",
+    "Timetable is pushed below a 1243px list and explodes vertically when 8 module courses overlap in one slot."
+  ],
+  "sample_1152_medicine_courses": {
+    "enrolled_14_courses_17_credits": [
+      {
+        "code": "01U000382/AB",
+        "name": "針灸科學（一）",
+        "credits": 3,
+        "type": "選修",
+        "time": "星期四 6-8"
+      },
+      {
+        "code": "01U000543/AB",
+        "name": "公共衛生學",
+        "credits": 2,
+        "type": "必修",
+        "time": "星期五 3-4"
+      },
+      {
+        "code": "01U000631/AB",
+        "name": "醫用台語",
+        "credits": 2,
+        "type": "選修",
+        "time": "星期三 5-6"
+      },
+      {
+        "code": "01U000762/AB",
+        "name": "藥理學實驗(A-1)",
+        "credits": 0.5,
+        "type": "必修",
+        "time": "星期二 5-8 / 星期五 5-8"
+      },
+      {
+        "code": "01U000781/AB",
+        "name": "神經解剖學(A)",
+        "credits": 1,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000821/AB",
+        "name": "組織學實驗(A-2)",
+        "credits": 0.5,
+        "type": "必修",
+        "time": "星期二 5-8 / 星期五 5-8"
+      },
+      {
+        "code": "01U000823/AB",
+        "name": "組織學(A-2)",
+        "credits": 0.5,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000825/AB",
+        "name": "生理學(A-2)",
+        "credits": 1.5,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000840/AB",
+        "name": "病理學實驗(A-2)",
+        "credits": 0.5,
+        "type": "必修",
+        "time": "星期二 5-8 / 星期五 5-8"
+      },
+      {
+        "code": "01U000868/AB",
+        "name": "藥理學(A-2)",
+        "credits": 1,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000872/AB",
+        "name": "內科學概論(A-2)",
+        "credits": 2,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000875/AB",
+        "name": "外科學概論(A-1)",
+        "credits": 1,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000918/AB",
+        "name": "病理學(A-2)",
+        "credits": 1,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      },
+      {
+        "code": "01U000921/AB",
+        "name": "臨床診斷學與實習(A-2)",
+        "credits": 0.5,
+        "type": "必修",
+        "time": "週一5-8/週二3-4/週三3-4/週四3-4/週六1-4"
+      }
+    ],
+    "unselected_4_courses": [
+      {
+        "code": "01U000170/AB",
+        "name": "流行病學",
+        "credits": 1,
+        "type": "必修",
+        "time": "星期二 單(12)"
+      },
+      {
+        "code": "01U001172/AB",
+        "name": "整合課程-心臟血管系統模組",
+        "credits": 5,
+        "type": "必修",
+        "note": "Split into 4 rows in original UI"
+      },
+      {
+        "code": "01U001173/AB",
+        "name": "整合課程-神經系統模組",
+        "credits": 4,
+        "type": "必修",
+        "note": "Split into 4 rows in original UI"
+      },
+      {
+        "code": "01U001181/AB",
+        "name": "輕鬆學解剖-大體解剖模擬手術",
+        "credits": 1,
+        "type": "選修",
+        "time": "星期日 34"
+      }
+    ]
+  }
+}

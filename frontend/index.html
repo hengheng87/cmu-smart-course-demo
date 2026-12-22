@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中國醫藥大學｜三合一智慧選課系統示範平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="appHeader"></div>
+
+  <!-- Mobile View Switcher (visible only inside workbench on < xl screens) -->
+  <div id="mobileTabBar" class="xl:hidden sticky top-[61px] z-30 bg-white border-b border-slate-200 px-3 py-2 flex gap-1.5">
+    <button data-mobile-tab="grad" class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700">畢業門檻</button>
+    <button data-mobile-tab="courses" class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-indigo-600 bg-indigo-600 text-white">選課探索</button>
+    <button data-mobile-tab="schedule" class="flex-1 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700">課表／考試</button>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-4 py-3">
+    <!-- Tab 1: Three-column Smart Course Workbench -->
+    <section id="viewWorkbench" class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
+      <aside id="panelGrad" class="xl:col-span-3 xl:sticky xl:top-[116px] xl:max-h-[calc(100vh-132px)] overflow-y-auto slim-scroll desktop-pane-hidden"></aside>
+      <section id="panelCourses" class="xl:col-span-5 min-w-0"></section>
+      <aside id="panelSchedule" class="xl:col-span-4 xl:sticky xl:top-[116px] xl:max-h-[calc(100vh-132px)] overflow-y-auto slim-scroll desktop-pane-hidden"></aside>
+    </section>
+
+    <!-- Tab 2: Full STD702 Graduation Audit -->
+    <section id="viewStd702" class="hidden"></section>
+
+    <!-- Tab 3: Before / After Architecture & UX Comparison -->
+    <section id="viewCompare" class="hidden"></section>
+  </main>
+
+  <!-- Generic Modal -->
+  <div id="genericModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900 truncate pr-4"></h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition" aria-label="關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto slim-scroll flex-1"></div>
+      <div id="modalFooter" class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
